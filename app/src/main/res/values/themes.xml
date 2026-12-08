@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.MeteoNeigeSMS" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#1F4E79</item>
+        <item name="android:windowBackground">#FFFFFF</item>
+    </style>
+</resources>

@@ -1,0 +1,16 @@
+# Gradle / Android Studio
+.gradle/
+.kotlin/
+build/
+app/build/
+local.properties
+.idea/
+*.iml
+captures/
+# Signature de publication : ne jamais versionner
+*.jks
+*.keystore
+keystore.properties
+# APK : à publier dans les « Releases » GitHub
+*.apk
+*.aab
