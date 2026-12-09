@@ -1,2 +1,0 @@
-# Cartes hors ligne (62 Mo + 27 Mo) : suivies par Git LFS
-*.pmtiles filter=lfs diff=lfs merge=lfs -text

@@ -27,6 +27,7 @@ data class AppSettings(
     val ratePerHour: Int = 10,
     val logAllSms: Boolean = true,
     val acceptPlain: Boolean = true,
+    val autoDownloadBera: Boolean = true, // téléchargement auto de tous les BERA à 17 h
 ) {
     val whitelistNumbers get() = whitelist.split('\n', ',', ';').map { it.trim() }.filter { it.isNotEmpty() }
 }
@@ -59,6 +60,7 @@ class Settings(context: Context) {
         ratePerHour = p.getInt("ratePerHour", 10),
         logAllSms = p.getBoolean("logAllSms", true),
         acceptPlain = p.getBoolean("acceptPlain", true),
+        autoDownloadBera = p.getBoolean("autoDownloadBera", true),
     )
 
     @Synchronized
@@ -84,6 +86,7 @@ class Settings(context: Context) {
             putInt("ratePerHour", s.ratePerHour)
             putBoolean("logAllSms", s.logAllSms)
             putBoolean("acceptPlain", s.acceptPlain)
+            putBoolean("autoDownloadBera", s.autoDownloadBera)
         }.apply()
         _state.value = s
     }

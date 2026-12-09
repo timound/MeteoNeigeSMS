@@ -8,7 +8,7 @@ import java.time.ZoneId
 
 class NoBulletinException(msg: String) : Exception(msg)
 
-data class FetchedBra(val parsed: ParsedBra, val source: String)
+data class FetchedBra(val parsed: ParsedBra, val source: String, val xml: ByteArray = ByteArray(0))
 
 /**
  * Récupère le BRA d'un massif :
@@ -28,7 +28,7 @@ class BraFetcher(private val apiKeyProvider: () -> String?) {
         if (key.isNotEmpty()) {
             try {
                 val bytes = Http.get("$API?id-massif=$massifId&format=xml", mapOf("apikey" to key, "Accept" to "*/*"))
-                return FetchedBra(BraXmlParser.parse(ByteArrayInputStream(bytes)), "API Météo-France")
+                return FetchedBra(BraXmlParser.parse(ByteArrayInputStream(bytes)), "API Météo-France", bytes)
             } catch (e: HttpException) {
                 if (e.code == 404) throw NoBulletinException("pas de bulletin publié (hors saison ?)")
                 apiError = e
@@ -57,7 +57,7 @@ class BraFetcher(private val apiKeyProvider: () -> String?) {
             val best = files.maxByOrNull { it.second } ?: continue
             val url = if (best.first.startsWith("http")) best.first else "https://files.data.gouv.fr" + best.first
             val bytes = Http.get(url)
-            return FetchedBra(BraXmlParser.parse(ByteArrayInputStream(bytes)), "archive data.gouv.fr (différée)")
+            return FetchedBra(BraXmlParser.parse(ByteArrayInputStream(bytes)), "archive data.gouv.fr (différée)", bytes)
         }
         throw NoBulletinException("aucun bulletin trouvé dans l'archive (7 derniers jours)")
     }

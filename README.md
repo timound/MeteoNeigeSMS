@@ -64,7 +64,7 @@ Le serveur accepte **tous les numéros** par défaut. La liste blanche est facul
 
 L'API est gratuite et limitée à 100 requêtes par minute. Sans clé, le serveur se rabat sur l'archive publique `files.data.gouv.fr/meteofrance/data/BULLETIN/BRA/`, qui fonctionne sans compte mais est publiée avec 1 à 2 jours de retard. Le bulletin affiché indique alors qu'il concerne une date passée.
 
-Le serveur garde les bulletins en cache pendant 20 minutes.
+Le serveur garde les bulletins en cache mémoire (20 minutes) et sur disque. En mode serveur, une option activée par défaut télécharge automatiquement les 36 BERA chaque soir à 17 h (avec jusqu'à 3 reprises toutes les heures si un bulletin manque ou date d'avant aujourd'hui) afin de pouvoir répondre même en cas d'indisponibilité de l'API. Un bouton permet aussi de lancer un téléchargement manuel de tous les BERA.
 
 ## Météo
 

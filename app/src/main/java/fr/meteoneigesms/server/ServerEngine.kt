@@ -14,6 +14,8 @@ import fr.meteoneigesms.proto.MeteoCodec
 import fr.meteoneigesms.proto.PlainText
 import fr.meteoneigesms.proto.Protocol
 import fr.meteoneigesms.proto.Request
+import fr.meteoneigesms.store.BraCache
+import fr.meteoneigesms.store.CachedBra
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 
@@ -29,19 +31,35 @@ class ServerEngine(
     private val maxSmsCap: () -> Int,
     /** true : ancien format NB1 (résumé en clair) ; false : NB2 (texte complet codé). */
     private val useNb1: () -> Boolean = { false },
+    private val cache: BraCache? = null,
+    private val fetchFn: (Int) -> FetchedBra = { fetcher.fetch(it) },
 ) {
-    private data class CachedBra(val at: Long, val bra: FetchedBra)
-    private val braCache = ConcurrentHashMap<Int, CachedBra>()
+    private val fallbackMem = ConcurrentHashMap<Int, CachedBra>()
     private val cacheMs = 20 * 60 * 1000L
 
-    fun clearCache() { braCache.clear() }
+    fun clearCache() {
+        fallbackMem.clear()
+        cache?.clearMemory()
+    }
+
+    private fun getCached(massifId: Int): CachedBra? = cache?.get(massifId) ?: fallbackMem[massifId]
+
+    private fun putCached(massifId: Int, bra: FetchedBra, now: Long): CachedBra {
+        return if (cache != null) cache.put(massifId, bra, now)
+        else CachedBra(now, bra).also { fallbackMem[massifId] = it }
+    }
 
     private fun bra(massifId: Int): FetchedBra {
         val now = System.currentTimeMillis()
-        braCache[massifId]?.let { if (now - it.at < cacheMs) return it.bra }
-        val b = fetcher.fetch(massifId)
-        braCache[massifId] = CachedBra(now, b)
-        return b
+        val cached = getCached(massifId)
+        if (cached != null && now - cached.fetchedAt < cacheMs) return cached.bra
+        return try {
+            val fresh = fetchFn(massifId)
+            putCached(massifId, fresh, now).bra
+        } catch (e: Exception) {
+            if (cached != null) cached.bra.copy(source = "${cached.bra.source} (cache local)")
+            else throw e
+        }
     }
 
     fun handle(req: Request): ServerReply = try {

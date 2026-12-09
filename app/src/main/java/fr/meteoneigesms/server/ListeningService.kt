@@ -53,6 +53,7 @@ class ListeningService : Service() {
         val type = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE else 0
         ServiceCompat.startForeground(this, ID, notification(this), type)
         running.value = true
+        runCatching { BraSync.refreshSchedule(this) }
         return START_STICKY
     }
 

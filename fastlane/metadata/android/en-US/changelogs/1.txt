@@ -1,0 +1,1 @@
+Initial release: SMS client and server modes, BERA (NB2 up to 4 SMS) and weather (1 SMS), offline map, daily 17:00 BERA sync, optional access code.

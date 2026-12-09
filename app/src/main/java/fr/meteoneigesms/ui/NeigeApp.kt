@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.activity.compose.BackHandler
 import fr.meteoneigesms.Graph
+import fr.meteoneigesms.server.BraSync
 
 private enum class Overlay { NONE, LOG, SETTINGS, ABOUT }
 
@@ -65,10 +66,10 @@ fun NeigeApp() {
                     DropdownMenu(menu, { menu = false }) {
                         DropdownMenuItem(text = { Text((if (!s.serverMode) "● " else "○ ") + "Mode client") },
                             leadingIcon = { Icon(NvIcons.Mountain, null) },
-                            onClick = { Graph.settings.update { it.copy(serverMode = false) }; overlay = Overlay.NONE; menu = false })
+                            onClick = { Graph.settings.update { it.copy(serverMode = false) }; runCatching { BraSync.refreshSchedule(Graph.app) }; overlay = Overlay.NONE; menu = false })
                         DropdownMenuItem(text = { Text((if (s.serverMode) "● " else "○ ") + "Mode serveur") },
                             leadingIcon = { Icon(NvIcons.Antenna, null) },
-                            onClick = { Graph.settings.update { it.copy(serverMode = true) }; overlay = Overlay.NONE; menu = false })
+                            onClick = { Graph.settings.update { it.copy(serverMode = true) }; runCatching { BraSync.refreshSchedule(Graph.app) }; overlay = Overlay.NONE; menu = false })
                         HorizontalDivider()
                         DropdownMenuItem(text = { Text("Journal des SMS") }, leadingIcon = { Icon(NvIcons.ListIcon, null) },
                             onClick = { overlay = Overlay.LOG; menu = false })

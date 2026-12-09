@@ -1,0 +1,1 @@
+Première version : modes client et serveur SMS, BERA (format NB2 jusqu'à 4 SMS) et météo (1 SMS), carte hors ligne, synchronisation quotidienne des BERA à 17 h et code d'accès facultatif.

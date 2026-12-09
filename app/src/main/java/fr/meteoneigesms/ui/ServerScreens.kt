@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -64,6 +65,7 @@ import fr.meteoneigesms.proto.BeraCodec
 import fr.meteoneigesms.proto.Gsm7
 import fr.meteoneigesms.proto.AccessCode
 import fr.meteoneigesms.proto.Protocol
+import fr.meteoneigesms.server.BraSync
 import fr.meteoneigesms.server.ListeningService
 import fr.meteoneigesms.server.SmsSender
 import kotlinx.coroutines.Dispatchers
@@ -192,6 +194,8 @@ fun ServerConfig() {
     var mfTest by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var showKey by remember { mutableStateOf(false) }
+    val sync by BraSync.state.collectAsState()
+    val cacheSummary = remember(sync.running, sync.done) { runCatching { Graph.braCache.summary() }.getOrNull() }
 
     fun open(url: String) = runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 
@@ -218,6 +222,31 @@ fun ServerConfig() {
                 }) { Text("Tester") }
             }
             if (mfTest.isNotEmpty()) Text(mfTest, style = MaterialTheme.typography.bodySmall)
+        }
+
+        Section("Téléchargement des BERA") {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Téléchargement auto à 17 h", Modifier.weight(1f))
+                Switch(s.autoDownloadBera, { v ->
+                    Graph.settings.update { it.copy(autoDownloadBera = v) }
+                    runCatching { BraSync.refreshSchedule(ctx) }
+                })
+            }
+            Text("Télécharge les 36 massifs chaque soir à 17 h en cache local. Retente jusqu'à 3 fois toutes les heures si un bulletin manque ou date d'avant aujourd'hui.",
+                style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            cacheSummary?.let { cs ->
+                Text("Cache local : ${cs.cached}/${cs.total} massifs (${cs.upToDate} du jour)",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            if (sync.lastStatus.isNotEmpty()) {
+                Text(sync.lastStatus, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(enabled = !sync.running, onClick = { BraSync.syncNow(ctx) }) {
+                    Text(if (sync.running) "Téléchargement ${sync.done}/${sync.total}…" else "Télécharger tous les BERA")
+                }
+                if (sync.running) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp)
+            }
         }
 
         Section("Réponses") {

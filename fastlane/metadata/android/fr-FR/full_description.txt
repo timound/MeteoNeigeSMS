@@ -1,0 +1,8 @@
+Meteo Neige SMS permet de recevoir en montagne, uniquement par SMS et sans réseau de données mobiles, le bulletin d'estimation du risque d'avalanche (BERA de Météo-France) et la prévision météo d'un point (Open-Meteo).
+
+L'application fonctionne en deux modes :
+- Mode Client (en montagne) : sélection d'un massif ou d'un point GPS sur une carte de France hors ligne, envoi de la requête par SMS, décodage et affichage graphique de la réponse (indice de risque, rosace des pentes, enneigement, neige fraîche, météo et texte complet du bulletin compressé par dictionnaire).
+- Mode Serveur (téléphone fixe connecté) : écoute les requêtes SMS, récupère le BERA ou la météo, compresse la réponse (format NB2 jusqu'à 4 SMS pour le BERA, 1 SMS pour la météo) et renvoie le SMS automatiquement. Inclut un téléchargement automatique quotidien des 36 BERA à 17 h (avec reprises horaires), un cache disque de secours, une liste blanche et un code d'accès facultatif.
+
+Sources de données : Météo-France (Licence Ouverte), Open-Meteo (CC BY 4.0), OpenStreetMap / Protomaps (ODbL).
+Avertissement : le texte transmis peut être abrégé faute de place et ne remplace ni le bulletin officiel complet ni l'observation sur le terrain.

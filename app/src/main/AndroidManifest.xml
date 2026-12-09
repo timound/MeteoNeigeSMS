@@ -49,6 +49,7 @@
         </receiver>
 
         <receiver android:name=".server.SentReceiver" android:exported="false" />
+        <receiver android:name=".server.BraSyncReceiver" android:exported="false" />
 
         <receiver android:name=".server.BootReceiver" android:exported="true">
             <intent-filter>

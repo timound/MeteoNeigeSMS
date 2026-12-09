@@ -46,5 +46,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val s = Graph.settings.value
         if (s.serverMode && s.listening) ListeningService.start(context)
+        runCatching { BraSync.refreshSchedule(context) }
     }
 }

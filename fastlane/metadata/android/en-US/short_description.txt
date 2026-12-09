@@ -1,0 +1,1 @@
+Avalanche bulletins (BERA) and mountain weather via SMS, without mobile data.

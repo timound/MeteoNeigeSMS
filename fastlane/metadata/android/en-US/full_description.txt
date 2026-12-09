@@ -1,0 +1,7 @@
+Meteo Neige SMS delivers French avalanche risk bulletins (Météo-France BERA) and mountain weather forecasts (Open-Meteo) over plain SMS when mobile data is unavailable.
+
+Two modes are built into the same app:
+- Client mode (in the mountains): pick a massif or GPS point on an offline map of France, send an SMS request, and read the decoded bulletin (avalanche risk, slope rose, snowpack, fresh snow, weather, and full dictionary-compressed text).
+- Server mode (always-on phone with internet): listens for SMS requests, fetches official BERA and weather data, compresses the reply (NB2 format up to 4 SMS for BERA, 1 SMS for weather), and replies automatically. Includes daily 17:00 auto-download of all 36 massifs with hourly retries, offline fallback cache, optional whitelist, and optional access code.
+
+Data sources: Météo-France (Open License), Open-Meteo (CC BY 4.0), OpenStreetMap / Protomaps (ODbL).
